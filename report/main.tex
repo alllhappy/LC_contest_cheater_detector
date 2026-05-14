@@ -1,0 +1,428 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{caption}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+
+\onecolumn
+% University and Department Heading
+\begin{center}
+\thispagestyle{empty}
+    \textbf{\Huge NETAJI SUBHAS UNIVERSITY OF}\\[1em]
+    \textbf{\Huge TECHNOLOGY , DELHI}\\[2em]
+    
+    \textbf{\huge DEPARTMENT OF ELECTRONICS  \& }\\[1em]
+    \textbf{\huge COMMUNICATION}\\[4em]
+
+    \begin{figure}
+    \centering
+    \vspace{5em}
+    \includegraphics[height=0.4\linewidth]{assets/nsut logo.png}
+    \vspace{2em}
+    \end{figure}
+
+    \textbf{\LARGE SESSION(2025-2026)}\\[1em]
+    \textbf{\LARGE ECCOC603 Machine Learning and Artificial Intelligence}\\[1em]
+    \textbf{\LARGE Project Documentation Report}\\[4em]
+    \textbf{\huge `` LeetCode Contest Cheater Detector''}\\[4em]
+
+    \textbf{\large Submitted By --}\\[0.5em]
+    \large Shivam (2023UEC2581)\\
+    \large Karan Sharma (2023UEC2600)\\
+    \large Arnav Saxena (2023UEC2607)\\
+\end{center}
+
+
+
+  
+\newpage
+\twocolumn
+\section{Introduction}
+\href{https://leetcode.com}{LeetCode} is a popular online platform designed to help you learn programming, practice coding problems, and prepare for technical interviews. It’s widely used by students and developers to build problem-solving skills in languages like Python, C++, Java, and more.
+Leetcode weekly contests are inevitable part of the platform that help users to put their programming skill at test with thousands of people across the globe in real time.
+\subsection*{Contest Format}
+\begin{itemize}
+    \item \textbf{Duration:} Approximately 90 minutes
+    \item \textbf{Number of Problems:} 4
+    \item \textbf{Difficulty Levels:}
+    \begin{itemize}
+        \item Problem 1: Easy
+        \item Problem 2: Easy to Medium
+        \item Problem 3: Medium
+        \item Problem 4: Hard
+    \end{itemize}
+\end{itemize}
+
+\subsection*{Scoring and Ranking}
+Participants are ranked based on:
+\begin{itemize}
+    \item Number of problems solved
+    \item Time taken to solve each problem
+    \item Penalty incurred due to incorrect submissions
+\end{itemize}
+
+Faster and correct submissions result in higher rankings.
+
+\subsection*{Rating System}
+After each contest, participants receive a rating that reflects their performance. A strong performance leads to an increase in rating, while a weaker performance may decrease it. This rating serves as an indicator of a participant's competitive coding ability.
+
+\subsection*{Benefits of Participation}
+\begin{itemize}
+    \item Improves problem-solving speed and accuracy
+    \item Provides real-time competitive experience
+    \item Helps in interview preparation
+    \item Enables performance benchmarking against global participants
+\end{itemize}
+\subsection{Motivation}
+
+With the rapid advancement of large language models (LLMs) for code generation, there has been a growing concern regarding unfair practices in online coding contests. Some participants misuse these tools during contests, leading to artificially inflated rankings.
+
+Such practices undermine the primary objective of these competitions, which is to accurately assess a participant’s problem-solving ability, coding skills, and performance under time constraints. As a result, the rankings may no longer reliably reflect the true capabilities and potential of genuine participants.
+
+This issue highlights the need for improved monitoring mechanisms and mass reporting of these users to the platform
+
+\subsection{Existing Solution}
+LeetCode employs its own anti-cheat detection mechanisms to identify unfair practices during contests. However, these systems are not fully effective and may fail to detect a significant number of violations, identifying only a limited subset of participants engaging in such behavior.
+
+With the introduction of the code replay feature, it has become easier to observe instances where solutions appear to be copied and pasted rather than developed during the contest. Despite this increased transparency, such participants may still retain top positions on the leaderboard, raising concerns about the fairness and reliability of the ranking system.
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1.0\linewidth]{assets/contest_494.png}
+    \caption{Contest 494 leaderboard as on 23 April 2026}
+    \label{fig:sample}
+\end{figure}
+
+
+Contest 494 was conducted on 22 March 2026. Even after a month, several participants who can be reasonably identified as potential cheaters—based on their code replay behavior and inconsistencies with their past performance—continue to occupy top positions on the leaderboard.
+
+This persistence of suspected unfair activity further highlights the limitations of existing detection mechanisms and raises concerns about the credibility of contest rankings.
+\subsection{Goal}
+The objective of this project is to identify potential instances of unfair behavior by analyzing participants’ profile statistics and contest performance patterns(excluding replays). 
+Once such participants are identified, they can be flagged for further review and reported, enabling appropriate actions to be taken to maintain the integrity of the leaderboard.
+
+\section{Dataset and Features}
+
+Due to the unavailability of any relevant dataset on platforms such as Kaggle or other public repositories, the dataset for this project was constructed by extracting data from recent LeetCode contest leaderboards along with corresponding participant profile information.
+
+\subsection{Data Extraction}
+
+LeetCode provides publicly accessible APIs that can be utilized to retrieve contest and user-related data. Specifically, REST APIs were used to obtain contest leaderboard information, while GraphQL APIs were used to fetch detailed user profile data.
+
+The data extraction process was implemented using Python, leveraging the \texttt{curl\_cffi} module to facilitate efficient requests while ensuring compatibility with LeetCode's Cloudflare-protected endpoints.
+
+The APIs returned data in JSON format, which was initially unstructured and required preprocessing. This data was subsequently cleaned and transformed to extract relevant features for each contest participant, forming the basis of the dataset used in this study.
+\subsection{Extracted Features}
+
+For a given Contest , the following information about the participant was collected
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|p{5cm}|}
+\hline
+\textbf{Feature} & \textbf{Description} \\
+\hline
+Rank & Rank achieved in the contest \\
+User\_slug & Unique user identifier on the platform \\
+Score & Total score obtained in the contest \\
+CurrConSolved & Number of problems solved in the current contest \\
+FinishTimeStamp & Time at which the participant finished the contest \\
+Q1TimeStamp & Submission time of Question 1 \\
+Q2TimeStamp & Submission time of Question 2 \\
+Q3TimeStamp & Submission time of Question 3 \\
+Q4TimeStamp & Submission time of Question 4 \\
+Q1FailCnt & Number of failed attempts for Question 1 \\
+Q2FailCnt & Number of failed attempts for Question 2 \\
+Q3FailCnt & Number of failed attempts for Question 3 \\
+Q4FailCnt & Number of failed attempts for Question 4 \\
+UserName & Name of the participant \\
+CountryName & Country of the participant \\
+RankingP & Ranking based on Solved problems \\
+PostViewCnt & Number of post views by the user \\
+Reputation & Reputation score of the user \\
+TotalQsAcc & Total number of accepted submissions \\
+TotalQsSub & Total number of submitted solutions \\
+EasyQsAcc & Accepted easy-level problems \\
+EasyQsSub & Submitted easy-level problems \\
+MedQsAcc & Accepted medium-level problems \\
+MedQsSub & Submitted medium-level problems \\
+HardQsAcc & Accepted hard-level problems \\
+HardQsSub & Submitted hard-level problems \\
+ContestCnt & Number of contests participated in \\
+CurrRating & Current contest rating \\
+GlobalRank & Global ranking of the user \\
+topPercentage & Percentage ranking among all users \\
+ContestHistory & Historical contest performance data \\
+\hline
+\end{tabular}
+\caption{Extracted Features and Their Descriptions}
+\end{table}
+\subsection{Dataset Details}
+
+The dataset was constructed by extracting participant data for ranks 1 to 10,000 from three recent contests (Weekly Contest 494, Weekly Contest 495, and Weekly Contest 496). Data corresponding to users from the Chinese region could not be retrieved due to access limitations.
+
+After removing duplicate participants appearing across multiple contests, the final dataset consisted of approximately 19,000 unique users. This resulted in a dataset of size $19{,}000 \times 31$, where each row represents a participant and each column corresponds to a feature.
+
+The dataset was then divided into training and testing subsets. The testing set comprised approximately 180 users, uniformly sampled across the three contests, while the remaining data was used for training.
+
+The relatively small size of the testing set is attributed to the manual effort required for labeling. Identifying and verifying instances of unfair behavior is a time-consuming process, and significant effort was invested to ensure high-quality ground truth labels for the selected test samples.
+
+It was ensured to avoid any form of data leakage in the dataset
+
+\section{EDA}
+The exploratory data analysis was conducted on the cleaned dataset to understand feature distributions, identify anomalies, and motivate feature engineering choices before modelling.
+
+\subsection*{Score and Problems Solved}
+
+The score distribution revealed a strong right skew, with most users solving two or three problems. The \texttt{CurrConSolved} distribution followed a similar pattern, confirming that users solving all four problems form a minority. Perfect scorers were later cross-referenced with contest time and failure counts to identify suspicious behaviour.
+
+\subsection*{Time Taken}
+
+The \texttt{time\_taken} feature showed a heavy right tail spanning the contest duration. A focused inspection of users finishing within 1000 seconds revealed a small group completing all problems in under 500 seconds, which is highly unusual for legitimate participants and therefore useful as a fraud signal.
+
+\subsection*{Experience and Rating}
+
+The \texttt{ContestCnt} distribution was heavily concentrated around first-time participants (\texttt{ContestCnt}=1). The \texttt{CurrRating} distribution ranged from below 1500 to above 3000 and resembled the typical competitive programming rating spread.
+
+\subsection*{Correlation Analysis}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1.0\linewidth]{assets/correlation.png}
+    \caption{Correlation Matrix}
+    \label{fig:sample}
+\end{figure}
+A lower-triangular correlation heatmap was generated using 13 numerical features. A very strong positive correlation of 0.96 was observed between \texttt{Score} and \texttt{CurrConSolved}. Strong correlations ($>0.85$) were also found among \texttt{Total\_solved}, \texttt{Easy}, and \texttt{Medium}, indicating redundancy. These highly correlated features were reviewed, and selected redundant columns were removed from final modelling to reduce multicollinearity and improve anomaly detection sensitivity.
+\subsection*{Engineered Feature Distributions}
+
+Four derived features were analysed:
+
+\begin{itemize}
+\item \textbf{rating\_jump}: Most users showed a moderate positive increase. A spike at zero suggested new or potentially inactive accounts.
+\[
+\texttt{rating\_jump} = \texttt{CurrRating} - \texttt{rating\_first}
+\]
+
+\item \textbf{score\_per\_time}: Strongly right-skewed, with the upper tail representing extreme solving efficiency.
+\[
+\texttt{score\_per\_time} = \frac{\texttt{CurrConSolved}}{\max(\texttt{time\_taken},1)}
+\]
+\item \textbf{hard\_ratio}: Values ranged from 0 to 1, indicating the proportion of hard problems solved.
+\[
+\texttt{hard\_ratio} = \frac{\texttt{Hard}}{\texttt{Total\_solved}+1}
+\]
+\item \textbf{solved\_per\_contest}: High values suggested long-term consistent practice.
+\[
+\texttt{solved\_per\_contest} = \frac{\texttt{Total\_solved}}{\texttt{ContestCnt}+1}
+\]
+\end{itemize}
+\subsection*{Clean vs Suspicious Separation}
+
+Distribution overlays between clean and flagged users showed clear separation on \texttt{time\_taken}, \texttt{ContestCnt}, \texttt{rating\_jump}, and \texttt{score\_per\_time}, validating these as effective detection signals.
+
+
+\section{Model Methodology}
+The detection pipeline is fully unsupervised and combines two components: a rule-based scoring engine and a rating-bucket Local Outlier Factor (LOF) model. Their outputs are fused into one final suspicion score.
+
+\subsection*{Why Not a Standard Classifier?}
+
+Isolation Forest was tested initially as a baseline. However, it frequently marked high-rated legitimate users as anomalies because elite performance is naturally rare. This showed that global anomaly detectors cannot distinguish exceptional skill from cheating, motivating the hybrid approach.
+
+\subsection*{Rule-Based Scoring Engine}
+
+Seven expert-designed rules were used. Each suspicious condition adds a weighted score:
+
+\begin{center}
+\begin{tabular}{lc}
+\hline
+Rule & Weight \\
+\hline
+Near-zero active days with high score & 3 \\
+New account with top-200 rank & 3 \\
+Zero rating jump with high rating & 3 \\
+Perfect solve with few contests & 2 \\
+Weak profile but top-200 rank & 2 \\
+Low solved count but high rating & 2 \\
+Ghost profile with high rank & 2 \\
+\hline
+\end{tabular}
+\end{center}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1.0\linewidth]{assets/rule_score.png}
+    \caption{Rule-Based Suspicion Score Distribution}
+    \label{fig:sample}
+\end{figure}
+
+\subsection*{Rating-Stratified LOF}
+
+Users were divided into rating groups:
+
+D ($<1600$), C (1600--1800), B (1800--2000), A (2000--2200), and S (2200+).
+
+A separate \texttt{LocalOutlierFactor} model was trained for each group using:
+
+\{\texttt{CurrConSolved}, \texttt{time\_taken}, \texttt{total\_fail}, \texttt{score\_per\_time}, \texttt{hard\_ratio}\}
+
+Neighbour count was:
+
+\[
+k = \min(20, n-1)
+\]
+
+Features were standardised before training.
+
+The raw LOF score was clipped at the global 99th percentile and scaled to $[0,3]$.
+Refer to Fig 3
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1.0\linewidth]{assets/lof_score.png}
+    \caption{LOF Score Distribution by Rating Bucket}
+    \label{fig:sample}
+\end{figure}
+
+\subsection*{Score Fusion and Thresholding}
+
+Final score:
+
+\[
+S_{\text{final}} = S_r + 0.3 \times \ell_{\text{norm}}
+\]
+
+The LOF signal was down-weighted so that rare but fair elite performances were not overly penalised.
+
+Classification thresholds:
+
+\begin{itemize}
+\item $S_{\text{final}} \geq 6$ : \textbf{HIGHLY SUSPICIOUS}
+\item $S_{\text{final}} \geq \tau$ : \textbf{SUSPICIOUS}
+\item Otherwise : \textbf{CLEAN}
+\end{itemize}
+
+Here, $\tau$ is the 80th percentile of training scores.
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1.0\linewidth]{assets/combined.png}
+    \caption{Final Score Ditribution}
+    \label{fig:sample}
+\end{figure}
+
+
+
+
+
+
+
+
+
+
+\section{Model Evaluation}
+
+The model was tested on a dataset of 180 users whose true labels were manually identified as cheater (1) or non-cheater (0). Users classified as \textit{SUSPICIOUS} and \textit{HIGHLY SUSPICIOUS} were considered as cheaters.
+
+\subsection{Confusion Matrix}
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.5} % increases row height
+\resizebox{0.4\textwidth}{!}{ % scales table
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{} & \textbf{Predicted 0} & \textbf{Predicted 1} \\
+\hline
+\textbf{Actual 0} & 93 (TN) & 7 (FP) \\
+\hline
+\textbf{Actual 1} & 53 (FN) & 27 (TP) \\
+\hline
+\end{tabular}
+}
+\caption*{Confusion Matrix}
+\end{table}
+
+\subsection{Evaluation Metrics}
+
+\renewcommand{\arraystretch}{1.2} % spacing for list
+\begin{itemize}
+    \setlength{\itemsep}{8pt} % increases spacing between items
+
+    \item Accuracy = $\frac{TP + TN}{TP + TN + FP + FN} = \frac{27 + 93}{180} = 0.6667$
+    
+    \item Precision = $\frac{TP}{TP + FP} = \frac{27}{27 + 7} = 0.7941$
+    
+    \item Recall (TPR) = $\frac{TP}{TP + FN} = \frac{27}{27 + 53} = 0.3375$
+    
+    \item F1-Score = $0.4737$
+    
+    \item False Positive Rate (FPR) = $\frac{FP}{FP + TN} = \frac{7}{7 + 93} = 0.07$
+    
+    \item False Negative Rate (FNR) = $\frac{FN}{FN + TP} = \frac{53}{53 + 27} = 0.6625$
+    
+    \item Specificity (TNR) = $\frac{TN}{TN + FP} = \frac{93}{100} = 0.93$
+    
+    \item Balanced Accuracy = $\frac{TPR + TNR}{2} = \frac{0.3375 + 0.93}{2} \approx 0.6338$
+\end{itemize}
+\subsection{Comments}
+
+The model achieves an overall accuracy of 66.67\%, indicating moderate predictive performance. The precision of 0.79 suggests that when the model predicts a participant as a cheater, it is correct most of the time. However, the recall is significantly low at 0.34, indicating that the model fails to identify a large proportion of actual cheaters.
+
+The false negative rate (66.25\%) is particularly high, meaning many cheaters are misclassified as genuine participants. On the other hand, the false positive rate is low (7\%), which implies that genuine users are rarely misclassified as cheaters.
+
+This indicates that the model is conservative in predicting cheating behavior---it prioritizes avoiding false accusations but at the cost of missing many actual cheaters. While this may be desirable in scenarios where false positives are critical, it limits the model's effectiveness for comprehensive detection.
+
+Overall, the model demonstrates high precision but low recall, suggesting the need for improvements such as better feature engineering, threshold tuning, or incorporating additional behavioral signals to enhance detection capability.
+
+\section{Conclusion}
+
+A basic interface program was developed to enable the application of the model on new contest data.
+
+Although the model remains conservative in classifying participants as cheaters, it demonstrates improved sensitivity compared to LeetCode's existing anti-cheat mechanisms, which appear to be even more reluctant in flagging suspicious behavior.
+
+\subsection{Future Work}
+
+\begin{itemize}
+    \item Explore and evaluate alternative modeling approaches to improve detection performance
+    \item Expand the size of the testing dataset to enable more robust evaluation
+    \item Deploy the model as a user-accessible application for broader usability
+\end{itemize}
+
+
+\section{Contributions}
+Karan proposed the project idea and served as the project lead. He was responsible for data extraction from the LeetCode platform and for preparing the training and testing datasets. Also developed the interface for the model and was responsible for preparing the project report.
+
+Shivam handled the development of the machine learning model, including exploratory data analysis (EDA), model training, and evaluation.
+
+\section*{Acknowledgment}
+We would like to thank Ms. Vandana Bhatia for providing us with the opportunity to explore the practical aspects of Machine Learning through this project.
+
+We would also like to express our gratitude to LeetCode for providing free public APIs that were essential for generating the dataset.
+
+Finally, we would like to thank our classmates who explained their projects in detail and showed interest in our work by asking about its progress.
+
+\begin{thebibliography}{00}
+
+\bibitem{b1} Stanford University, ``CS229 Final Projects (Spring 2021),'' [Online]. Available: \url{https://cs229.stanford.edu/proj2021spr/}. [Accessed: Apr. 23, 2026].
+
+\bibitem{b2} ScraperAPI, ``Web Scraping Guide,'' [Online]. Available: \url{https://www.scraperapi.com/web-scraping/}. [Accessed: Apr. 23, 2026].
+
+\bibitem{b3} LeetCode, ``Is there public API endpoints available?,'' [Online]. Available: \url{https://leetcode.com/discuss/post/1297705/is-there-public-api-endpoints-available-h0661/}. [Accessed: Apr. 23, 2026].
+
+\bibitem{b4} LeetCode, ``Contest Platform,'' [Online]. Available: \url{https://leetcode.com/contest/}. [Accessed: Apr. 23, 2026].
+
+\bibitem{b5} JSON Viewer, ``Online JSON Viewer Tool,'' [Online]. Available: \url{https://jsonviewer.stack.hu/}. [Accessed: Apr. 23, 2026].
+
+\bibitem{b6} scikit-learn, ``Unsupervised Learning,'' [Online]. Available: \url{https://scikit-learn.org/stable/unsupervised_learning.html}. [Accessed: Apr. 23, 2026].
+
+\end{thebibliography}
+
+\end{document}
