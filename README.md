@@ -52,6 +52,14 @@ It classifies each contest participant into 3 classes Clean,Suspicious and Highl
 # For more Details refer to our Project Report
 [Open Report](project_report.pdf)
 
+# UPDATE
+26/05326 - Leetcode implemented major crackdown on cheaters after contest contest 501 , 
+    - So I think we can shift to conventional anamoly detection methods , instead of our rule based scoring.
+    - Get latest contests data and find any change in data before and after the crackdown.
+    - but at time of contest is just over -> cheaters will be there --> uncleaned data same as previous but the change now is these cheaters will be removed by leetcode. will fetch data just after contest then we give our predicted ranking. after 5 days leetcode will give their ranking so we can compare both and see how many cheaters are detected by us VS leetcode. ALSO those classified by leetcode as 100% cheaters so we can also make a supervised algorithm for detecting cheaters by finding the removed users from the final Ranking table vs inital Ranking table.
+    - NEED TO SHAPE & DEFINE WHAT ARE WE MAKING , SINCE our PRIMARY MOTIVATION was that LC is not able to detect cheaters efficiently but now they are making their detection systems better. SO WHAT is PURPOSE of our PROJECT--> ANSWER This.
+
+
 
 
 
