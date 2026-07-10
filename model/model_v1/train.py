@@ -61,5 +61,26 @@ joblib.dump({
 
 output_file.close()
 
-# model = joblib.load(OUTPUT_PKL_PATH)
-# print(model)
+
+
+def printModel(path):
+    model=joblib.load(path)
+    print(model['lof_models'])
+    print(" --------------------")
+    print(model['LOF_FEATURES'])
+    print(" --------------------")
+    print(model['RATING_BINS'])
+    print(" --------------------")
+    print(model['RATING_LABELS'])
+    print(" --------------------")
+    print(model['Combined_threshold'])
+    print(" --------------------")
+    print(model['lof_min'])
+    print(" --------------------")
+    print(model['lof_max'])
+    print(" --------------------")
+    for rule in model['RULES']:
+        print(rule)
+        print(" --------------------")
+
+printModel(OUTPUT_PKL_PATH)
