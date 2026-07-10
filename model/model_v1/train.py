@@ -10,13 +10,10 @@ import numpy as np
 import joblib
 import config
 
-from sklearn.preprocessing import StandardScaler
-from sklearn.neighbors import LocalOutlierFactor
-from pathlib import Path
-print(config.ROOT_DIR)
-
+# print(config.ROOT_DIR)
 OUTPUT_PKL_PATH=config.ROOT_DIR/'model'/'model_v1'/"model_test_v1_2.pkl"
 output_file= open(OUTPUT_PKL_PATH,'wb')
+
 RULES = [
     {'name': 'Near-zero active time with high score',  'func': rules.rule_low_active,              'weight': 3},
     {'name': 'new user high rank',                     'func': rules.rule_new_account_top_rank,    'weight': 3},
@@ -35,8 +32,6 @@ LOF_FEATURES = ['CurrConSolved', 'time_taken', 'total_fail','score_per_time', 'h
 #STORE MODEL
 #the standard scalar and  lof needs to be fitted instead of not fitted standard scalar therefore loading it by pickel . fitting is done by data
 lof_models=joblib.load(config.ROOT_DIR/'model'/'model_v1'/'lof_model.pkl')
-
-THRESHOLD_PERCENTILE = 0.80
 
 lo=np.float64(0.9424548105064924) #from notebook
 hi=np.float64(4.0705198861566885)  #from notebook

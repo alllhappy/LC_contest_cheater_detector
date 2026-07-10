@@ -93,11 +93,11 @@ def predict_user(data):
         label = "CLEAN"
 
     return {
-        "lof_score":       round(lof_score, 4),
-        "lof_normalized":  round(lof_normalized, 4),
-        "rule_score":      rule_score,
-        "final_score":     round(final_score, 4),
-        "suspicious":      final_score >= thresh,
+        "lof_score":       (round(lof_score, 4)),
+        "lof_normalized":  (round(lof_normalized, 4)),
+        "rule_score":      (rule_score),
+        "final_score":     (round(final_score, 4)),
+        "suspicious":      bool(final_score >= thresh),
         "label":           label,
         "triggered_rules": triggered
     }

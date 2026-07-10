@@ -21,20 +21,22 @@ logging.basicConfig(filename=app_folder_path/'error_log.txt',format=' %(asctime)
 
 
 app=FastAPI()
-@app.post("/contest/result")
-def findCheatersInRange(CONTEST,START_RANK,END_RANK):
+@app.post("/contest/{CONTEST}/{START_RANK}/{END_RANK}")
+def findCheatersInRange(CONTEST : int,START_RANK :int ,END_RANK : int):
     total=0
     errors=0
     result=[]
     for i in range(START_RANK,END_RANK+1):
+
         try:
             data=ft.getUserDetails(i,CONTEST)
             response=test.predict_user(data)
             result.append(response)
-            # print(response)
+            print(response)
+            print(type(response))
             ld_lk=nav.getContestLdLink(CONTEST,i)
             profile_lk=nav.getProfileLink(data[1])
-            print(f"Rank : {i} , username : {data[13]} , output = {response['label']}, leaderboard link ={ld_lk} , profile link = {profile_lk} ")
+            # print(f"Rank : {i} , username : {data[13]} , output = {response['label']}, leaderboard link ={ld_lk} , profile link = {profile_lk} ")
             output.write(f"Rank : {i} , username : {data[1]} , output = {response['label']} \n")
             print()
             if(response['label']!='CLEAN'):
@@ -52,6 +54,7 @@ def findCheatersInRange(CONTEST,START_RANK,END_RANK):
     output.write(f"total cheaters are :{total} \n")
     output.write(f"total candiadates having error : {errors}")
     output.write('\n')
+    
     return JSONResponse(status_code=200,content={'output':result})
     
 
