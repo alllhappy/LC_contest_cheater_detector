@@ -33,18 +33,14 @@ RATING_LABELS = ['D (<1600)', 'C (1600-1800)', 'B (1800-2000)', 'A (2000-2200)',
 LOF_FEATURES = ['CurrConSolved', 'time_taken', 'total_fail','score_per_time', 'hard_ratio']
 
 #STORE MODEL
-lof_models={
-    'D (<1600)': {'scaler': StandardScaler(), 'lof': LocalOutlierFactor(contamination=0.2, novelty=True), 'min': np.float64(0.9440019302085544), 'max': np.float64(4.008958164586102)}, 
-    'C (1600-1800)': {'scaler': StandardScaler(), 'lof': LocalOutlierFactor(contamination=0.2, novelty=True), 'min': np.float64(0.945048220292735), 'max': np.float64(4.0705198861566885)}, 
-    'B (1800-2000)': {'scaler': StandardScaler(), 'lof': LocalOutlierFactor(contamination=0.2, novelty=True), 'min': np.float64(0.9454415854001643), 'max': np.float64(3.930648248933843)}, 
-    'A (2000-2200)': {'scaler': StandardScaler(), 'lof': LocalOutlierFactor(contamination=0.2, novelty=True), 'min': np.float64(0.9502987188831662), 'max': np.float64(3.7974329432324545)}, 
-    'S (2200+)': {'scaler': StandardScaler(), 'lof': LocalOutlierFactor(contamination=0.2, novelty=True), 'min': np.float64(0.9424548105064924), 'max': np.float64(2.599103430552871)}}
+#the standard scalar and  lof needs to be fitted instead of not fitted standard scalar therefore loading it by pickel . fitting is done by data
+lof_models=joblib.load(config.ROOT_DIR/'model'/'model_v1'/'lof_model.pkl')
 
 THRESHOLD_PERCENTILE = 0.80
 
-lo=0.9424548105064924 #from notebook
-hi=4.0705198861566885  #from notebook
-threshold=0.2206701619359331 #from notebook
+lo=np.float64(0.9424548105064924) #from notebook
+hi=np.float64(4.0705198861566885)  #from notebook
+threshold=np.float64(0.2206701619359331) #from notebook
 
 
 joblib.dump({
@@ -61,26 +57,3 @@ joblib.dump({
 
 output_file.close()
 
-
-
-def printModel(path):
-    model=joblib.load(path)
-    print(model['lof_models'])
-    print(" --------------------")
-    print(model['LOF_FEATURES'])
-    print(" --------------------")
-    print(model['RATING_BINS'])
-    print(" --------------------")
-    print(model['RATING_LABELS'])
-    print(" --------------------")
-    print(model['Combined_threshold'])
-    print(" --------------------")
-    print(model['lof_min'])
-    print(" --------------------")
-    print(model['lof_max'])
-    print(" --------------------")
-    for rule in model['RULES']:
-        print(rule)
-        print(" --------------------")
-
-printModel(OUTPUT_PKL_PATH)

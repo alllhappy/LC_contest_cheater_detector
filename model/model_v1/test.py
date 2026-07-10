@@ -9,37 +9,30 @@ import pandas as pd
 import numpy as np
 import config
 from model.model_v1 import helpers
-
 from model.model_v1 import rules
 # Loading Model
 model_path=config.ROOT_DIR / 'model'/ 'model_v1'/'model_test_v1_2.pkl'
 model = joblib.load(model_path)
-lof_models = model["lof_models"]
-LOF_FEATURES = model["LOF_FEATURES"]
-RATING_BINS = model["RATING_BINS"]
-RATING_LABELS = model["RATING_LABELS"]
-RULES = model["RULES"]
-#efficiency_threshold = model["efficiency_threshold"]
-threshold = model["Combined_threshold"]
-lof_max = model["lof_max"]
-lof_min = model["lof_min"]
 # print("Model loaded successfully")
 
+
 RULE_FUNC_MAP = {
-    'Near-zero active time with high score' : rules.rule_low_active,
-    'new user high rank'                    : rules.rule_new_account_top_rank,
-    'Perfect solve'                         : rules.rule_perfect_solve,
-    'Weak profile'                          : rules.rule_weak_profile,
-    'Low solved high rating'                : rules.rule_low_solved_high_rating,
-    # 'Extreme efficiency'                  : rules.xtreme_efficiency,
-    'Zero rating jump high rating'          : rules.rule_zero_rating_jump,
-    'Ghost profile high rank'               : rules.rule_ghost_profile,
+'Near-zero active time with high score' : rules.rule_low_active,
+'new user high rank'                    : rules.rule_new_account_top_rank,
+'Perfect solve'                         : rules.rule_perfect_solve,
+'Weak profile'                          : rules.rule_weak_profile,
+'Low solved high rating'                : rules.rule_low_solved_high_rating,
+# 'Extreme efficiency'                  : rules.xtreme_efficiency,
+'Zero rating jump high rating'          : rules.rule_zero_rating_jump,
+'Ghost profile high rank'               : rules.rule_ghost_profile,
 }
-for rule in RULES:
+for rule in model['RULES']:
     rule['func'] = RULE_FUNC_MAP[rule['name']]
 
 # ── Predict Function ───────────────────────────────────────────────
 def predict_user(data):
+
+
     ipToModel=helpers.extract_features(data)
     #print(ipToModel)
     df = pd.DataFrame([ipToModel])
@@ -53,29 +46,29 @@ def predict_user(data):
     # Rating bucket
     df['rating_bucket'] = pd.cut(
         df['CurrRating'],
-        bins=RATING_BINS,
-        labels=RATING_LABELS
+        bins=model['RATING_BINS'],
+        labels=model['RATING_LABELS']
     )
     bucket = str(df['rating_bucket'].iloc[0])
 
-    if bucket not in lof_models:
+    if bucket not in model['lof_models']:
         return "Not enough data for this rating bucket"
 
     # LOF score
-    scaler = lof_models[bucket]['scaler']
-    lof    = lof_models[bucket]['lof']
+    scaler = model['lof_models'][bucket]['scaler']
+    lof    = model['lof_models'][bucket]['lof']
 
-    X        = df[LOF_FEATURES].fillna(0)
+    X        = df[model['LOF_FEATURES']].fillna(0)
     X_scaled = scaler.transform(X)
 
     lof_score        = -lof.score_samples(X_scaled)[0]
-    lof_score_clipped = min(lof_score, lof_max)          # clip to p99 to avoid compression
-    lof_normalized   = ((lof_score_clipped - lof_min) / (lof_max - lof_min + 1e-9)) * 3
+    lof_score_clipped = min(lof_score, model['lof_max'])          # clip to p99 to avoid compression
+    lof_normalized   = ((lof_score_clipped - model['lof_min']) / (model['lof_max'] - model['lof_min'] + 1e-9)) * 3
 
     # Rule score
     rule_score = 0
     triggered  = []
-    for rule in RULES:
+    for rule in model["RULES"]:
         if 'threshold' in rule:
             hit = rule['func'](df, rule['threshold']).iloc[0]
         else:
@@ -90,7 +83,7 @@ def predict_user(data):
     
 
     final_score = rule_score + (lof_normalized * 0.3)
-    thresh=threshold
+    thresh=model['Combined_threshold']
     # print(thresh)
     if final_score >= 6:
         label = "HIGHLY SUSPICIOUS"
