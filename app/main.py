@@ -8,8 +8,8 @@ fast api command : uvicorn app.main:app --reload
 
 import logging
 import config
-# from fastapi import FastAPI
-# from fastapi.responses import JSONResponse
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from model.model_v1 import test
 import app.fetch.fetch as ft
 import app.display.display as disp
@@ -20,8 +20,8 @@ output=open(app_folder_path/'output.txt','a',encoding='UTF-8')
 logging.basicConfig(filename=app_folder_path/'error_log.txt',format=' %(asctime)s -  %(levelname)s -  %(message)s',level=logging.DEBUG,force=True)
 
 
-# app=FastAPI()
-# @app.post("/contest/result")
+app=FastAPI()
+@app.post("/contest/result")
 def findCheatersInRange(CONTEST,START_RANK,END_RANK):
     total=0
     errors=0
@@ -52,7 +52,7 @@ def findCheatersInRange(CONTEST,START_RANK,END_RANK):
     output.write(f"total cheaters are :{total} \n")
     output.write(f"total candiadates having error : {errors}")
     output.write('\n')
-    # return JSONResponse(status_code=200,content={'output':result})
+    return JSONResponse(status_code=200,content={'output':result})
     
 
 if __name__ == '__main__':
