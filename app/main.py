@@ -4,11 +4,11 @@ command to run from project root : python -m app.main
 '''
 import app.fetch.fetch as ft
 import logging
-from model.model_v1 import helpers
 import config
 import app.display.display as disp
 import app.navigate.rank_to_pg as nav
-
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 def rule_low_active(df): #Near-zero active time with high score
     return (df['active_days'] < 50) & (df['Score'] >= 10)
 
@@ -30,23 +30,25 @@ def rule_zero_rating_jump(df):
 def rule_ghost_profile(df):
     return (df['Total_solved'] < 50) & (df['Rank'] < 5000) 
 
-from model.model_v1 import test
+
 app_folder_path= config.ROOT_DIR/'app'
 output=open(app_folder_path/'output.txt','a',encoding='UTF-8')
 logging.basicConfig(filename=app_folder_path/'error_log.txt',format=' %(asctime)s -  %(levelname)s -  %(message)s',level=logging.DEBUG,force=True)
+app=FastAPI()
+from model.model_v1 import test
 
-
+@app.post("/contest/result")
 def findCheatersInRange(CONTEST,START_RANK,END_RANK):
     total=0
     errors=0
-    
+    result=[]
     for i in range(START_RANK,END_RANK+1):
         try:
             data=ft.getUserDetails(i,CONTEST)
             # print(data)
-            ipToModel=helpers.extract_features(data)
             # print(ipToModel)
-            response=test.predict_user(ipToModel)
+            response=test.predict_user(data)
+            result.append(response)
             # print(response)
             ld_lk=nav.getContestLdLink(CONTEST,i)
             profile_lk=nav.getProfileLink(data[1])
@@ -59,6 +61,7 @@ def findCheatersInRange(CONTEST,START_RANK,END_RANK):
         except Exception as e:
             #most errors are due to chinese users
             errors+=1
+            result.append({})
             logging.error(f'error in rank {i}')
             logging.error(e)
 
@@ -67,6 +70,7 @@ def findCheatersInRange(CONTEST,START_RANK,END_RANK):
     output.write(f"total cheaters are :{total} \n")
     output.write(f"total candiadates having error : {errors}")
     output.write('\n')
+    return JSONResponse(status_code=200,content={'output':result})
     
 
 if __name__ == '__main__':

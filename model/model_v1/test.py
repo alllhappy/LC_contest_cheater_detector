@@ -8,29 +8,11 @@ import joblib
 import pandas as pd
 import numpy as np
 import config
+from model.model_v1 import helpers
 
-def rule_low_active(df): #Near-zero active time with high score
-    return (df['active_days'] < 50) & (df['Score'] >= 10)
-
-def rule_new_account_top_rank(df): #new user high rank
-    return (df["ContestCnt"] <= 5) & (df["Rank"] < 200)
-
-def rule_perfect_solve(df):
-    return (df['total_fail'] == 0) & (df['Score'] >= 15) & (df['ContestCnt'] <= 5)
-
-def rule_weak_profile(df): #Weak profile but top contest rank
-    return (df['Total_solved'] < 200) & (df['Rank'] < 200)
-
-def rule_low_solved_high_rating(df): #Low solved count but high rating
-    return (df['Total_solved'] < 100) & (df['CurrRating'] > 1900)
-
-def rule_zero_rating_jump(df):
-    return (df['rating_jump'] == 0) & (df['CurrRating'] > 1500)
-
-def rule_ghost_profile(df):
-    return (df['Total_solved'] < 50) & (df['Rank'] < 5000)
+from model.model_v1 import rules
 # Loading Model
-model_path=config.ROOT_DIR / 'model'/ 'model_v1'/'cheat_detection_model.pkl'
+model_path=config.ROOT_DIR / 'model'/ 'model_v1'/'model_test_v1_2.pkl'
 model = joblib.load(model_path)
 lof_models = model["lof_models"]
 LOF_FEATURES = model["LOF_FEATURES"]
@@ -43,30 +25,31 @@ lof_max = model["lof_max"]
 lof_min = model["lof_min"]
 # print("Model loaded successfully")
 
-
 RULE_FUNC_MAP = {
-    'Near-zero active time with high score' : rule_low_active,
-    'new user high rank'                    : rule_new_account_top_rank,
-    'Perfect solve'                         : rule_perfect_solve,
-    'Weak profile'                          : rule_weak_profile,
-    'Low solved high rating'                : rule_low_solved_high_rating,
-    # 'Extreme efficiency'                    : rule_extreme_efficiency,
-    'Zero rating jump high rating'          : rule_zero_rating_jump,
-    'Ghost profile high rank'               : rule_ghost_profile,
+    'Near-zero active time with high score' : rules.rule_low_active,
+    'new user high rank'                    : rules.rule_new_account_top_rank,
+    'Perfect solve'                         : rules.rule_perfect_solve,
+    'Weak profile'                          : rules.rule_weak_profile,
+    'Low solved high rating'                : rules.rule_low_solved_high_rating,
+    # 'Extreme efficiency'                  : rules.xtreme_efficiency,
+    'Zero rating jump high rating'          : rules.rule_zero_rating_jump,
+    'Ghost profile high rank'               : rules.rule_ghost_profile,
 }
 for rule in RULES:
     rule['func'] = RULE_FUNC_MAP[rule['name']]
 
 # ── Predict Function ───────────────────────────────────────────────
-def predict_user(user):
-    df = pd.DataFrame([user])
+def predict_user(data):
+    ipToModel=helpers.extract_features(data)
+    #print(ipToModel)
+    df = pd.DataFrame([ipToModel])
+    # print(df.dtypes)
 
     # Derived features
     df['score_per_time']     = df['CurrConSolved'] / df['time_taken'].clip(lower=1)
     df['hard_ratio']         = df['Hard'] / (df['Total_solved'] + 1)
     df['solved_per_contest'] = df['Total_solved'] / (df['ContestCnt'] + 1)
     df['rating_jump']        = df['CurrRating'] - df['rating_first']
-
     # Rating bucket
     df['rating_bucket'] = pd.cut(
         df['CurrRating'],
@@ -130,13 +113,37 @@ def predict_user(user):
 # TESTING
 # Uncomment below to test on a testing data set
 
+import csv
 if __name__ =="__main__" :
-    test_path=config.ROOT_DIR /'model'/'model_v1'/'testing_data.csv'
-    df_test = pd.read_csv(test_path)
+    # test_path=config.ROOT_DIR /'model'/'model_v1'/'testing_data.csv'
+    test_path=config.ROOT_DIR /'dataset'/'testing_data_labelled.csv'
+    
+    #need to convert dictionary data into a list -->done
+    # print(test_data[1][30])
+    #working sample
+    '''
+    file_object=open(test_path)
+    file_reader=csv.reader(file_object)
+    test_data=list(file_reader)
+    print(type(test_data[1]))
+    result = predict_user(test_data[8])
+    results.append(result)
+    print(result)
+    '''
+
+    df_test=pd.read_csv(test_path)
     results = []
-    for _, row in df_test.iterrows():
-        result = predict_user(row.to_dict())
+    for i in range(len(df_test)):
+        # print(df_test.iloc[i].to_list())
+        currUser=df_test.iloc[i].to_list()
+        # if(i==30):
+        #     print(f'{i} -> {type(currUser[30])}')
+        #     print(currUser[30])
+        #     print(currUser)
+        result=predict_user(currUser)
         results.append(result)
+        
+    print(len(results))
 
     df_test['label']          = [r['label'] for r in results]
     df_test['final_score']    = [r['final_score'] for r in results]
@@ -145,8 +152,8 @@ if __name__ =="__main__" :
 
     out_path=config.ROOT_DIR /'model'/'model_v1'/'output'
     out_path.mkdir(exist_ok=True)
-    df_test.to_csv(out_path/'test_data_output.csv', index=False)
-    print("Saved to output/test_data_output.csv")
+    df_test.to_csv(out_path/'test_data_output_3.csv', index=False)
+    print("Saved to output/test_data_output_3.csv")
 
     from sklearn.metrics import (
         confusion_matrix,
