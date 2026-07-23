@@ -2,6 +2,8 @@
 Testing the model V1 on testing_data
 command to run from project root : python -m model.model_v1.test 
 
+[5, 30, 70, 80, 112, 130, 137, 142, 145]--> differences on these indexes in b/w old,and new model . test data set(180 person)
+
 '''
 
 import joblib
@@ -34,7 +36,7 @@ def predict_user(data):
 
 
     ipToModel=helpers.extract_features(data)
-    #print(ipToModel)
+    # print(ipToModel)
     df = pd.DataFrame([ipToModel])
     # print(df.dtypes)
 
@@ -114,6 +116,8 @@ if __name__ =="__main__" :
     #need to convert dictionary data into a list -->done
     # print(test_data[1][30])
     #working sample
+
+
     '''
     file_object=open(test_path)
     file_reader=csv.reader(file_object)
@@ -145,8 +149,8 @@ if __name__ =="__main__" :
 
     out_path=config.ROOT_DIR /'model'/'model_v1'/'output'
     out_path.mkdir(exist_ok=True)
-    df_test.to_csv(out_path/'test_data_output_3.csv', index=False)
-    print("Saved to output/test_data_output_3.csv")
+    df_test.to_csv(out_path/'test_data_output_4.csv', index=False)
+    print("Saved to output/test_data_output_4.csv")
 
     from sklearn.metrics import (
         confusion_matrix,

@@ -5,7 +5,6 @@ all values and numbers here we got from jupyter notebook of the model
 '''
 
 from model.model_v1 import rules
-import pandas as pd
 import numpy as np
 import joblib
 import config

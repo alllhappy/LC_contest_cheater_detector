@@ -134,10 +134,11 @@ def getUserDetails(ip_rank,ip_contest): #both inputs are int
 
 #testing
 if __name__ =='__main__':
-  details=getUserDetails(6,498)
+  details=getUserDetails(498,5)
   print(type(details))
   print(details[30])
   print(type(details[30]))
+  print(details)
 
     
     

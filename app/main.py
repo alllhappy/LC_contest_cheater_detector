@@ -27,18 +27,18 @@ def findCheatersInRange(CONTEST : int,START_RANK :int ,END_RANK : int):
     errors=0
     result=[]
     for i in range(START_RANK,END_RANK+1):
-
+        print("/////////")
         try:
             data=ft.getUserDetails(i,CONTEST)
             response=test.predict_user(data)
             result.append(response)
-            print(response)
-            print(type(response))
+            # print(response)
+            # print(type(response))
             ld_lk=nav.getContestLdLink(CONTEST,i)
             profile_lk=nav.getProfileLink(data[1])
-            # print(f"Rank : {i} , username : {data[13]} , output = {response['label']}, leaderboard link ={ld_lk} , profile link = {profile_lk} ")
+            # print(data)
+            print(f"Rank : {i} , username : {data[13]} , output = {response['label']}, leaderboard link ={ld_lk} , profile link = {profile_lk} ")
             output.write(f"Rank : {i} , username : {data[1]} , output = {response['label']} \n")
-            print()
             if(response['label']!='CLEAN'):
                 total+=1
 

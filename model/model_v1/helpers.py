@@ -21,12 +21,19 @@ def convert_to_8am_same_day(timestamp):
 
 
 def extract_features(row):
-    if(isinstance(row[30],str)):
-        history = json.loads(row[30])
-        history = sorted(history, key=lambda x: x["contest"]["startTime"])
+    if(isinstance(row[30],str) and row[-5]!=0): #row[-5]=contest cnt
+        try :
+            history = json.loads(row[30])
+            history = sorted(history, key=lambda x: x["contest"]["startTime"])
 
-        first_time = history[0]["contest"]["startTime"]
-        last_time  = history[-1]["contest"]["startTime"]
+            first_time = history[0]["contest"]["startTime"]
+            last_time  = history[-1]["contest"]["startTime"]
+        except :
+            first_time=0
+            last_time=0
+            history=None
+            print("HAS HISTORY BUT ERROR")
+
     else:
         first_time=0
         last_time=0
@@ -49,9 +56,9 @@ def extract_features(row):
         "Easy": int(row[20]),
         "Medium": int(row[22]),
         "Hard": int(row[24]),
-        "ContestCnt": int(row[26]),
-        "CurrRating": float(row[27]),
-        "rating_first": history[0]["rating"] if history is not None else 0,
+        "ContestCnt": int(row[26]) if (row[26]!=0) else 1, #some users were having 0 contest cnt then error , but user gave contests
+        "CurrRating": float(row[27]) if(row[27]!=0) else 1500, #defualt rating for begineer is 1500
+        "rating_first": history[0]["rating"] if history is not None else 1500,
         "GlobalRank": int(row[28]),
         "active_days": (last_time - first_time) // 86400
     }
