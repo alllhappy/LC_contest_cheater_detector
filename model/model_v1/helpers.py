@@ -47,7 +47,7 @@ def extract_features(row):
         "Score": int(row[2]),
         "CurrConSolved": int(row[3]),
         "time_taken": int(row[4]) - start_time,
-        "total_fail": (int(row[9]) or 0) + (int(row[10]) or 0) + (int(row[11]) or 0) + (int(row[12]) or 0),
+        "total_fail": (row[9] if row[9] is not None else 0)+(row[10] if row[10] is not None else 0)+(row[11] if row[11] is not None else 0)+(row[12] if row[12] is not None else 0),
         "Country": row[14],
         "Profile_rank": int(row[15]),
         "PostViewCnt": int(row[16]),
@@ -67,7 +67,7 @@ def extract_features(row):
 
 
 import csv
-if __name__ =='__main__':
+if __name__ =='__main__':    
     test_path=config.ROOT_DIR /'dataset'/'testing_data_labelled.csv'
     file_object=open(test_path)
     file_reader=csv.reader(file_object)

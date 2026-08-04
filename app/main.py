@@ -6,6 +6,7 @@ command to run from project root : python -m app.main
 fast api command : uvicorn app.main:app --reload
 '''
 
+#oops help to regulate access and create better apis
 import logging
 import config
 from fastapi import FastAPI
@@ -14,6 +15,8 @@ from model.model_v1 import test
 import app.fetch.fetch as ft
 import app.display.display as disp
 import app.navigate.rank_to_pg as nav
+from fastapi import Path
+from typing import Literal
 
 app_folder_path= config.ROOT_DIR/'app'
 output=open(app_folder_path/'output.txt','a',encoding='UTF-8')
@@ -21,23 +24,47 @@ logging.basicConfig(filename=app_folder_path/'error_log.txt',format=' %(asctime)
 
 
 app=FastAPI()
-@app.post("/contest/{CONTEST}/{START_RANK}/{END_RANK}")
-def findCheatersInRange(CONTEST : int,START_RANK :int ,END_RANK : int):
+@app.get("/")
+def home():
+    return {'message' : "Leetcode Cheater Prediction"}
+
+
+#application based api
+@app.post("/contest/{CONTEST_TYPE}/{CONTEST}/{START_RANK}/{END_RANK}")
+def findCheatersInRange(
+    CONTEST_TYPE: Literal['w','bw'] = Path(
+        description="weekly or biweekly . \n use w for weekly . \n use bw for biweekly"
+    ) , 
+    CONTEST : int = Path(
+        gt=1,
+        # lt = ? max contest which has happend till  now, api or not implement need to handle in api itself
+        description="contest number"
+    ),
+    START_RANK : int =Path(
+        gt=1, 
+        #lt= ? allowed rank only max allowed
+        description='Rank to start classification from'
+    ) ,
+    END_RANK : int = Path(
+        gt=1, #should be greater than start rank , need pydantic model
+        description='Rank upto which classification will be performed'
+    ),
+):
     total=0
     errors=0
     result=[]
     for i in range(START_RANK,END_RANK+1):
-        print("/////////")
+        # print("/////////")
         try:
-            data=ft.getUserDetails(i,CONTEST)
+            data=ft.getUserDetails(i,CONTEST,CONTEST_TYPE)
             response=test.predict_user(data)
             result.append(response)
+            # print(data)
             # print(response)
             # print(type(response))
             ld_lk=nav.getContestLdLink(CONTEST,i)
             profile_lk=nav.getProfileLink(data[1])
-            # print(data)
-            print(f"Rank : {i} , username : {data[13]} , output = {response['label']}, leaderboard link ={ld_lk} , profile link = {profile_lk} ")
+            # print(f"Rank : {i} , username : {data[13]} , output = {response['label']}, leaderboard link ={ld_lk} , profile link = {profile_lk} ")
             output.write(f"Rank : {i} , username : {data[1]} , output = {response['label']} \n")
             if(response['label']!='CLEAN'):
                 total+=1
@@ -57,6 +84,13 @@ def findCheatersInRange(CONTEST : int,START_RANK :int ,END_RANK : int):
     
     return JSONResponse(status_code=200,content={'output':result})
     
+
+#gives stats for all models
+@app.get("/stats") # right now 1 model only , if more than 1 model then need to perform mapping
+def getStats():
+    model_info=test.MODEL_STATS
+    return JSONResponse(status_code=200 , content={'output':model_info})
+
 
 if __name__ == '__main__':
     disp.printWelcome()

@@ -31,10 +31,19 @@ RULE_FUNC_MAP = {
 for rule in model['RULES']:
     rule['func'] = RULE_FUNC_MAP[rule['name']]
 
+
+
+#declared constant after running the test
+MODEL_STATS ={
+    'model_name' : 'model_v1',
+    'accuracy' : '0.65',
+    'precision' : '0.7576',
+    'recall' :  '0.3125',
+    'f1score' : '0.4425'
+}
+
 # ── Predict Function ───────────────────────────────────────────────
 def predict_user(data):
-
-
     ipToModel=helpers.extract_features(data)
     # print(ipToModel)
     df = pd.DataFrame([ipToModel])
@@ -107,40 +116,13 @@ def predict_user(data):
 
 # TESTING
 # Uncomment below to test on a testing data set
-
-import csv
-if __name__ =="__main__" :
-    # test_path=config.ROOT_DIR /'model'/'model_v1'/'testing_data.csv'
-    test_path=config.ROOT_DIR /'dataset'/'testing_data_labelled.csv'
-    
-    #need to convert dictionary data into a list -->done
-    # print(test_data[1][30])
-    #working sample
-
-
-    '''
-    file_object=open(test_path)
-    file_reader=csv.reader(file_object)
-    test_data=list(file_reader)
-    print(type(test_data[1]))
-    result = predict_user(test_data[8])
-    results.append(result)
-    print(result)
-    '''
-
+def runtTest(test_path,output_file_name): #test data csv file path.   
     df_test=pd.read_csv(test_path)
     results = []
     for i in range(len(df_test)):
-        # print(df_test.iloc[i].to_list())
         currUser=df_test.iloc[i].to_list()
-        # if(i==30):
-        #     print(f'{i} -> {type(currUser[30])}')
-        #     print(currUser[30])
-        #     print(currUser)
         result=predict_user(currUser)
         results.append(result)
-        
-    print(len(results))
 
     df_test['label']          = [r['label'] for r in results]
     df_test['final_score']    = [r['final_score'] for r in results]
@@ -149,8 +131,8 @@ if __name__ =="__main__" :
 
     out_path=config.ROOT_DIR /'model'/'model_v1'/'output'
     out_path.mkdir(exist_ok=True)
-    df_test.to_csv(out_path/'test_data_output_4.csv', index=False)
-    print("Saved to output/test_data_output_4.csv")
+    df_test.to_csv(out_path/f'{output_file_name}.csv', index=False)
+    print("Saved to output/test_data_output_3.csv")
 
     from sklearn.metrics import (
         confusion_matrix,
@@ -183,7 +165,20 @@ if __name__ =="__main__" :
     print("Confusion Matrix:")
     print(cm_df)
 
+
     print("\nAccuracy :", round(acc, 4))
     print("Precision:", round(prec, 4))
     print("Recall   :", round(rec, 4))
     print("F1 Score :", round(f1, 4))
+
+import csv
+if __name__ =="__main__" :
+    # test_path=config.ROOT_DIR /'model'/'model_v1'/'testing_data.csv'
+    '''
+    test_path=config.ROOT_DIR /'dataset'/'testing_data_labelled.csv'
+    output_file_name='test_data_output_4'
+    runtTest(test_path,output_file_name)
+    '''
+
+
+    

@@ -63,11 +63,11 @@ headers = {
     "Sec-Ch-Ua-Bitness" : "64",
     "Sec-Ch-Ua-Arch":"x86"
 }
-def getUserDetails(ip_rank,ip_contest): #both inputs are int
+def getUserDetails(ip_rank,ip_contest,contest_type): #both inputs are int
     #first whole leaderboard page
     #then corresponding user from that leaderboard page only no need to extract all users of that page
     CONTESTSLUG=''
-    if(ip_contest>200) : #it is weekly
+    if(contest_type=='w') : #it is weekly
         CONTESTSLUG= f'weekly-contest-{ip_contest}'
     else : #it is biweekly
         CONTESTSLUG = f'biweekly-contest-{ip_contest}'
@@ -95,7 +95,7 @@ def getUserDetails(ip_rank,ip_contest): #both inputs are int
 
     contest_ranking_url=f"https://leetcode.com/contest/api/ranking/{CONTESTSLUG}/?pagination={ld_pg}&region=global"
     response_ld=session.get(contest_ranking_url,impersonate='chrome')
-    # if(response.status_code !=200):
+        # if(response.status_code !=200):
     #     '''error handling'''
     #     # logging.error(f"ERROR ON PAGE : {i} with status code {response.status_code()}")
     #     # logging.error(f"response was {response.txt}")
@@ -109,7 +109,10 @@ def getUserDetails(ip_rank,ip_contest): #both inputs are int
     #         # logging.error(f"ERROR ON PAGE : {i} with status code {response.status_code()}")
     #         # logging.error(response.text)
     #         return
+    # print(response_ld.status_code)
+    # print(response_ld.headers)
     response_ld_js=json.loads(response_ld.text)
+    
     ip_user_slug=response_ld_js['total_rank'][index]['user_slug']
     variables= {
         'username' : ip_user_slug
@@ -128,16 +131,13 @@ def getUserDetails(ip_rank,ip_contest): #both inputs are int
         str(response_ld_js['questions'][2]['question_id']),
         str(response_ld_js['questions'][3]['question_id']),
         ]
+    
     return mp.makeRow(response_ld_js,response_us_js,index,qid)
-
 
 
 #testing
 if __name__ =='__main__':
-  details=getUserDetails(498,5)
-  print(type(details))
-  print(details[30])
-  print(type(details[30]))
+  details=getUserDetails(2000,510,'w')
   print(details)
 
     
